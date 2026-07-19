@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5" />
+    <title>Shadow Byte · Ultimate Toolkit Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Inter:wght@400;600;700&family=Poppins:wght@400;600;700&family=Montserrat:wght@400;600;700&family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Oswald:wght@400;600&family=Roboto+Mono:wght@400;600&family=Anta&family=Russo+One&family=Nova+Square&family=Keania+One&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0b0e14;
+            color: #f0f4ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        .container {
+            max-width: 1300px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 {
+            font-family: 'Audiowide', cursive;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            background: linear-gradient(135deg, #a29bfe, #fd79a8, #fdcb6e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header p { color: rgba(255,255,255,0.3); font-size: 0.9rem; letter-spacing: 2px; }
+
+        .builder-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        @media (max-width: 992px) { .builder-grid { grid-template-columns: 1fr; } }
+
+        .builder-panel {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 24px;
+            padding: 24px 20px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+        .builder-panel::-webkit-scrollbar { width: 6px; }
+        .builder-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+        .section-title {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 18px 0 10px 4px;
+            border-left: 3px solid #a29bfe;
+            padding-left: 10px;
+        }
+
+        /* ----- Inputs & Textarea (unified styling) ----- */
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            transition: border 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #a29bfe;
+            box-shadow: 0 0 0 3px rgba(162,155,254,0.1);
+        }
+        input::placeholder, textarea::placeholder {
+            color: rgba(255,255,255,0.2);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ----- Custom styled select ----- */
+        .styled-select {
+            position: relative;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        .styled-select select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            transition: border 0.3s, box-shadow 0.3s;
+            margin-bottom: 0;
+        }
+        .styled-select select:focus {
+            border-color: #a29bfe;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(162,155,254,0.1);
+        }
+        .styled-select::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.3);
+            pointer-events: none;
+            font-size: 0.7rem;
+        }
+        .styled-select:hover select { border-color: rgba(255,255,255,0.15); }
+
+        /* ----- Tool Manager ----- */
+        .tool-list { display: flex; flex-direction: column; gap: 10px; }
+        .tool-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 14px 16px;
+            position: relative;
+            transition: 0.3s;
+        }
+        .tool-item:hover { border-color: rgba(162,155,254,0.15); }
+        .tool-item .del-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: #e17055;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 0 4px;
+        }
+        .tool-item .del-btn:hover { transform: scale(1.2); color: #ff6b6b; }
+        .tool-item .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 0.7fr;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .tool-item .input-group input {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.8rem;
+            transition: 0.3s;
+            margin-bottom: 0;
+        }
+        .tool-item .input-group input:focus { border-color: #a29bfe; outline: none; }
+        .tool-item .input-group input::placeholder { color: rgba(255,255,255,0.2); }
+        .tool-item .label-hint { font-size: 0.65rem; color: rgba(255,255,255,0.25); margin-bottom: 2px; display: block; }
+        @media (max-width: 600px) { .tool-item .input-group { grid-template-columns: 1fr; } }
+
+        .add-btn {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 1px dashed rgba(162,155,254,0.3);
+            border-radius: 10px;
+            color: #a29bfe;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 6px;
+        }
+        .add-btn:hover { background: rgba(162,155,254,0.05); border-color: #a29bfe; }
+
+        /* ----- Color Swatches ----- */
+        .color-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .color-swatch {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.08);
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .color-swatch:hover { transform: scale(1.12); }
+        .color-swatch.active { border-color: #fff; box-shadow: 0 0 16px rgba(255,255,255,0.15); }
+        .color-swatch .check { font-size: 14px; color: #fff; opacity: 0; text-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+        .color-swatch.active .check { opacity: 1; }
+
+        .custom-color-input {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 4px;
+        }
+        .custom-color-input input[type="color"] {
+            width: 40px; height: 40px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 50%;
+            margin-bottom: 0;
+        }
+
+        /* ----- Template Cards ----- */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .template-item {
+            background: rgba(255,255,255,0.03);
+            border: 2px solid rgba(255,255,255,0.04);
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .template-item:hover { border-color: rgba(162,155,254,0.3); transform: translateY(-2px); }
+        .template-item.active { border-color: #a29bfe; background: rgba(162,155,254,0.08); }
+        .template-item .icon { font-size: 1.8rem; display: block; }
+        .template-item .name { font-size: 0.7rem; font-weight: 600; color: rgba(255,255,255,0.7); }
+
+        /* ----- Option groups (sliders) ----- */
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .option-group label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .option-group input[type="range"] {
+            width: 80px;
+            accent-color: #a29bfe;
+            background: transparent;
+            margin-bottom: 0;
+        }
+
+        /* ----- Generate Button ----- */
+        .gen-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            border: none;
+            border-radius: 60px;
+            font-family: 'Audiowide', cursive;
+            font-size: 1rem;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 4px 24px rgba(108,92,231,0.3);
+        }
+        .gen-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(108,92,231,0.4); }
+
+        /* ----- Preview Panel ----- */
+        .preview-panel {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 24px;
+            padding: 16px;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        .preview-panel iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+            border-radius: 16px;
+            background: #0b0e14;
+        }
+
+        /* ----- Output Section ----- */
+        #output-section {
+            display: none;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .output-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .action-btn:hover { transform: translateY(-2px); }
+        .btn-preview { background: #00b894; color: #fff; }
+        .btn-copy { background: #6c5ce7; color: #fff; }
+        .btn-download { background: #fdcb6e; color: #000; }
+
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 14px 28px;
+            border-radius: 60px;
+            color: #fff;
+            font-weight: 500;
+            z-index: 9999;
+            opacity: 0;
+            transition: 0.4s;
+            pointer-events: none;
+        }
+        #toast.show { opacity: 1; }
+
+        @media (max-width: 480px) {
+            .container { padding: 0 10px; }
+            .builder-panel { padding: 16px; }
+            .tool-item .input-group { grid-template-columns: 1fr; }
+            .preview-panel iframe { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>✦ SHADOW BYTE</h1>
+            <p>Ultimate Toolkit Builder · 100+ Customizations</p>
+        </header>
+
+        <div class="builder-grid">
+            <!-- Left: Builder -->
+            <div class="builder-panel" id="builderPanel">
+                <!-- Branding -->
+                <div class="section-title"><i class="fas fa-tag"></i> Branding</div>
+                <input type="text" id="tkTitle" value="SHADOW BYTE TOOLKIT" placeholder="Main Title" oninput="updatePreview()" />
+                <input type="text" id="tkSub" value="PREMIUM SERVICES" placeholder="Subtitle" oninput="updatePreview()" />
+                <input type="text" id="tkWa" value="https://whatsapp.com/channel/0029VbCZdrz2f3EKkmMANd2N" placeholder="WhatsApp Channel Link" oninput="updatePreview()" />
+
+                <!-- Tools -->
+                <div class="section-title"><i class="fas fa-tools"></i> Tools Manager</div>
+                <div class="tool-list" id="toolList"></div>
+                <button class="add-btn" onclick="addTool()"><i class="fas fa-plus"></i> Add Tool</button>
+
+                <!-- Template -->
+                <div class="section-title"><i class="fas fa-layer-group"></i> Template</div>
+                <div class="template-grid" id="templateGrid">
+                    <div class="template-item active" data-template="cyber"><span class="icon">⚡</span><div class="name">Cyber Neon</div></div>
+                    <div class="template-item" data-template="glass"><span class="icon">🧊</span><div class="name">Glassmorphism</div></div>
+                    <div class="template-item" data-template="minimal"><span class="icon">◼️</span><div class="name">Minimal Dark</div></div>
+                    <div class="template-item" data-template="gradient"><span class="icon">🌈</span><div class="name">Gradient</div></div>
+                    <div class="template-item" data-template="holographic"><span class="icon">✨</span><div class="name">Holographic</div></div>
+                    <div class="template-item" data-template="retro"><span class="icon">📼</span><div class="name">Retro Wave</div></div>
+                    <div class="template-item" data-template="elegant"><span class="icon">🖤</span><div class="name">Dark Elegance</div></div>
+                    <div class="template-item" data-template="light"><span class="icon">☀️</span><div class="name">Light Clean</div></div>
+                    <div class="template-item" data-template="neonpulse"><span class="icon">💜</span><div class="name">Neon Pulse</div></div>
+                    <div class="template-item" data-template="material"><span class="icon">📱</span><div class="name">Material 3</div></div>
+                </div>
+
+                <!-- Color -->
+                <div class="section-title"><i class="fas fa-palette"></i> Primary Color</div>
+                <div class="color-grid" id="colorGrid">
+                    <div class="color-swatch active" style="background:#6c5ce7;" data-color="#6c5ce7"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#00d4ff;" data-color="#00d4ff"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#39ff14;" data-color="#39ff14"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#fd79a8;" data-color="#fd79a8"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#fdcb6e;" data-color="#fdcb6e"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#e17055;" data-color="#e17055"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#00b894;" data-color="#00b894"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#a29bfe;" data-color="#a29bfe"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#ffffff;" data-color="#ffffff"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#ff6b6b;" data-color="#ff6b6b"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#00d2d3;" data-color="#00d2d3"><span class="check">✓</span></div>
+                    <div class="color-swatch" style="background:#f9ca24;" data-color="#f9ca24"><span class="check">✓</span></div>
+                </div>
+                <div class="custom-color-input">
+                    <input type="color" id="customColor" value="#6c5ce7" onchange="setCustomColor(this.value)" />
+                    <span style="font-size:0.7rem; color:rgba(255,255,255,0.3);">custom</span>
+                </div>
+
+                <!-- Font -->
+                <div class="section-title"><i class="fas fa-font"></i> Font</div>
+                <div class="styled-select">
+                    <select id="tkFont" onchange="updatePreview()">
+                        <option value="'Audiowide'">Audiowide</option>
+                        <option value="'Inter'">Inter</option>
+                        <option value="'Poppins'">Poppins</option>
+                        <option value="'Montserrat'">Montserrat</option>
+                        <option value="'Orbitron'">Orbitron</option>
+                        <option value="'Rajdhani'">Rajdhani</option>
+                        <option value="'Space+Grotesk'">Space Grotesk</option>
+                        <option value="'Playfair+Display'">Playfair Display</option>
+                        <option value="'Oswald'">Oswald</option>
+                        <option value="'Roboto+Mono'">Roboto Mono</option>
+                        <option value="'Anta'">Anta</option>
+                        <option value="'Russo+One'">Russo One</option>
+                        <option value="'Nova+Square'">Nova Square</option>
+                        <option value="'Keania+One'">Keania One</option>
+                    </select>
+                </div>
+
+                <!-- Background Animation -->
+                <div class="section-title"><i class="fas fa-film"></i> Background Animation</div>
+                <div class="styled-select">
+                    <select id="tkBgAnim" onchange="updatePreview()">
+                        <option value="none">None</option>
+                        <option value="matrix">Matrix Rain</option>
+                        <option value="network">Network Particles</option>
+                        <option value="gradient-wave">Gradient Wave</option>
+                        <option value="floating-shapes">Floating Shapes</option>
+                        <option value="geometric-grid">Geometric Grid</option>
+                        <option value="animated-dots">Animated Dots</option>
+                        <option value="starfield">Starfield</option>
+                        <option value="fireflies">Fireflies</option>
+                    </select>
+                </div>
+
+                <!-- Hover Effect -->
+                <div class="section-title"><i class="fas fa-mouse-pointer"></i> Hover Effect</div>
+                <div class="styled-select">
+                    <select id="tkHover" onchange="updatePreview()">
+                        <option value="scale">Scale</option>
+                        <option value="glow">Glow</option>
+                        <option value="lift">Lift</option>
+                        <option value="border-glow">Border Glow</option>
+                        <option value="icon-spin">Icon Spin</option>
+                        <option value="shadow-burst">Shadow Burst</option>
+                        <option value="neon-pulse">Neon Pulse</option>
+                        <option value="none">None</option>
+                    </select>
+                </div>
+
+                <!-- Card Style -->
+                <div class="section-title"><i class="fas fa-crop-alt"></i> Card Style</div>
+                <div class="option-group">
+                    <label>Radius: <input type="range" id="cardRadius" min="0" max="30" value="16" oninput="updatePreview()" /></label>
+                    <label>Shadow: <input type="range" id="cardShadow" min="0" max="40" value="16" oninput="updatePreview()" /></label>
+                    <label>Blur: <input type="range" id="glassBlur" min="0" max="30" value="12" oninput="updatePreview()" /></label>
+                </div>
+
+                <!-- Layout -->
+                <div class="section-title"><i class="fas fa-columns"></i> Layout</div>
+                <div class="styled-select">
+                    <select id="tkColumns" onchange="updatePreview()">
+                        <option value="2">2 Columns</option>
+                        <option value="1">1 Column</option>
+                        <option value="3">3 Columns</option>
+                        <option value="4">4 Columns</option>
+                    </select>
+                </div>
+
+                <!-- Entrance Animation -->
+                <div class="section-title"><i class="fas fa-arrow-right"></i> Entrance Animation</div>
+                <div class="styled-select">
+                    <select id="tkEntrance" onchange="updatePreview()">
+                        <option value="fade">Fade</option>
+                        <option value="slide-up">Slide Up</option>
+                        <option value="slide-down">Slide Down</option>
+                        <option value="flip">Flip</option>
+                        <option value="zoom">Zoom</option>
+                        <option value="none">None</option>
+                    </select>
+                </div>
+
+                <!-- Security Lock (FIXED) -->
+                <div class="section-title"><i class="fas fa-lock"></i> Security Lock</div>
+                <input type="text" id="tkPass" placeholder="Password (optional)" oninput="updatePreview()" />
+                <input type="text" id="tkBuyLink" placeholder="Buy Key / Contact Link" value="https://whatsapp.com/channel/0029VbCZdrz2f3EKkmMANd2N" oninput="updatePreview()" />
+
+                <!-- Dev Button (FIXED) -->
+                <div class="section-title"><i class="fab fa-whatsapp"></i> Dev Button</div>
+                <input type="text" id="tkDevBtnText" value="Join Dev Channel" placeholder="Button text" oninput="updatePreview()" />
+
+                <!-- Footer (FIXED) -->
+                <div class="section-title"><i class="fas fa-copyright"></i> Footer</div>
+                <input type="text" id="tkFooter" value="POWERED BY SHADOW BYTE" placeholder="Footer text" oninput="updatePreview()" />
+
+                <!-- Custom CSS (FIXED) -->
+                <div class="section-title"><i class="fas fa-code"></i> Custom CSS</div>
+                <textarea id="customCSS" placeholder="Add custom CSS rules..." oninput="updatePreview()" rows="3"></textarea>
+
+                <!-- Generate -->
+                <button class="gen-btn" id="generateBtn" onclick="generateToolkit()"><i class="fas fa-cog"></i> GENERATE TOOLKIT</button>
+            </div>
+
+            <!-- Right: Preview -->
+            <div class="preview-panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <span style="font-weight:600; font-size:0.9rem;"><i class="fas fa-eye"></i> Live Preview</span>
+                    <span style="font-size:0.7rem; color:rgba(255,255,255,0.3);">auto-updates</span>
+                </div>
+                <iframe id="previewIframe" srcdoc=""></iframe>
+            </div>
+        </div>
+
+        <!-- Output -->
+        <div id="output-section">
+            <h3 style="color:#00b894; text-align:center;"><i class="fas fa-check-circle"></i> Build Successful</h3>
+            <div class="output-actions">
+                <button class="action-btn btn-preview" onclick="runCode()"><i class="fas fa-play"></i> Preview</button>
+                <button class="action-btn btn-copy" onclick="copyCode()"><i class="fas fa-copy"></i> Copy</button>
+                <button class="action-btn btn-download" onclick="downloadCode()"><i class="fas fa-download"></i> Download</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // ============================================================
+        // STATE
+        // ============================================================
+        let toolCount = 0;
+        let finalCode = "";
+        let selectedTemplate = "cyber";
+        let selectedColor = "#6c5ce7";
+        let previewTimeout = null;
+        const defaultTools = [
+            { name: "WhatsApp Ban Tool", url: "https://your-tool-link.com", icon: "fa-bolt" },
+            { name: "Source Code Hub", url: "https://your-hub-link.com", icon: "fa-code" },
+            { name: "Multi Player", url: "https://your-player-link.com", icon: "fa-play-circle" },
+            { name: "Shadow Byte Channel", url: "https://whatsapp.com/channel/0029VbCZdrz2f3EKkmMANd2N", icon: "fa-whatsapp" }
+        ];
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            defaultTools.forEach(t => addTool(t.name, t.url, t.icon));
+            initTemplateSelector();
+            initColorSelector();
+            updatePreview();
+        });
+
+        // ============================================================
+        // TOOL MANAGEMENT
+        // ============================================================
+        function addTool(name = '', url = '', icon = 'fa-tools') {
+            const id = toolCount++;
+            const div = document.createElement('div');
+            div.className = 'tool-item';
+            div.dataset.id = id;
+            div.innerHTML = `
+                <button class="del-btn" onclick="this.closest('.tool-item').remove(); updatePreview();" title="Delete tool"><i class="fas fa-trash-alt"></i></button>
+                <div class="input-group">
+                    <div>
+                        <span class="label-hint">Name</span>
+                        <input type="text" id="n${id}" value="${name}" placeholder="Tool name" />
+                    </div>
+                    <div>
+                        <span class="label-hint">URL</span>
+                        <input type="text" id="u${id}" value="${url}" placeholder="https://..." />
+                    </div>
+                    <div>
+                        <span class="label-hint">Icon (FontAwesome)</span>
+                        <input type="text" id="i${id}" value="${icon}" placeholder="fa-bolt" />
+                    </div>
+                </div>
+            `;
+            document.getElementById('toolList').appendChild(div);
+            setTimeout(updatePreview, 100);
+        }
+
+        // ============================================================
+        // TEMPLATE SELECTOR
+        // ============================================================
+        function initTemplateSelector() {
+            document.querySelectorAll('.template-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    document.querySelectorAll('.template-item').forEach(c => c.classList.remove('active'));
+                    el.classList.add('active');
+                    selectedTemplate = el.dataset.template;
+                    updatePreview();
+                });
+            });
+        }
+
+        // ============================================================
+        // COLOR SELECTOR
+        // ============================================================
+        function initColorSelector() {
+            document.querySelectorAll('.color-swatch').forEach(el => {
+                el.addEventListener('click', () => {
+                    document.querySelectorAll('.color-swatch').forEach(c => c.classList.remove('active'));
+                    el.classList.add('active');
+                    selectedColor = el.dataset.color;
+                    document.getElementById('customColor').value = selectedColor;
+                    updatePreview();
+                });
+            });
+        }
+        function setCustomColor(val) {
+            selectedColor = val;
+            document.querySelectorAll('.color-swatch').forEach(c => c.classList.remove('active'));
+            updatePreview();
+        }
+
+        // ============================================================
+        // GET USER INPUTS
+        // ============================================================
+        function getUserInputs() {
+            const title = document.getElementById('tkTitle').value || "SHADOW BYTE TOOLKIT";
+            const sub = document.getElementById('tkSub').value || "PREMIUM SERVICES";
+            const font = document.getElementById('tkFont').value;
+            const bgAnim = document.getElementById('tkBgAnim').value;
+            const hover = document.getElementById('tkHover').value;
+            const pass = document.getElementById('tkPass').value;
+            const wa = document.getElementById('tkWa').value || "https://whatsapp.com/channel/0029VbCZdrz2f3EKkmMANd2N";
+            const buy = document.getElementById('tkBuyLink').value || "#";
+            const footer = document.getElementById('tkFooter').value || "POWERED BY SHADOW BYTE";
+            const devBtnText = document.getElementById('tkDevBtnText').value || "Join Dev Channel";
+            const columns = parseInt(document.getElementById('tkColumns').value) || 2;
+            const entrance = document.getElementById('tkEntrance').value;
+            const customCSS = document.getElementById('customCSS').value || "";
+            const cardRadius = document.getElementById('cardRadius').value + 'px';
+            const cardShadow = document.getElementById('cardShadow').value + 'px';
+            const glassBlur = document.getElementById('glassBlur').value + 'px';
+
+            const devWa = "https://whatsapp.com/channel/0029VbCZdrz2f3EKkmMANd2N";
+            const template = selectedTemplate;
+            const color = selectedColor;
+
+            let tools = [];
+            document.querySelectorAll('.tool-item').forEach(item => {
+                const id = item.dataset.id;
+                const name = document.getElementById(`n${id}`).value;
+                const url = document.getElementById(`u${id}`).value;
+                const icon = document.getElementById(`i${id}`).value;
+                if (name && url) tools.push({ name, url, icon: icon || 'fa-tools' });
+            });
+            return { title, sub, color, font, bgAnim, hover, pass, wa, buy, footer, devWa, tools, template, columns, entrance, customCSS, cardRadius, cardShadow, glassBlur, devBtnText };
+        }
+
+        // ============================================================
+        // GENERATE TOOLKIT HTML (FULL FUNCTION)
+        // ============================================================
+        function generateToolkitHTML(inputs) {
+            const { title, sub, color, font, bgAnim, hover, pass, wa, buy, footer, devWa, tools, template, columns, entrance, customCSS, cardRadius, cardShadow, glassBlur, devBtnText } = inputs;
+
+            const toolBoxes = tools.map(t => `
+                <a class="tool-box" href="${t.url}" target="_blank">
+                    <i class="fas ${t.icon} tool-icon"></i>
+                    <div class="tool-name">${t.name}</div>
+                </a>
+            `).join('');
+
+            const templateStyles = getTemplateStyles(template, color);
+
+            let bgCode = '';
+            if (bgAnim === 'matrix') {
+                bgCode = `<canvas id="c"></canvas><script>
+                    const c=document.getElementById("c"),ctx=c.getContext("2d");
+                    c.height=window.innerHeight; c.width=window.innerWidth;
+                    const chars="01", fontSize=15, columns=c.width/fontSize;
+                    const drops=[]; for(let i=0;i<columns;i++) drops[i]=1;
+                    function draw(){
+                        ctx.fillStyle="rgba(0,0,0,0.05)";
+                        ctx.fillRect(0,0,c.width,c.height);
+                        ctx.fillStyle="${color}";
+                        ctx.font=fontSize+"px arial";
+                        for(let i=0;i<drops.length;i++){
+                            const text=chars.charAt(Math.floor(Math.random()*chars.length));
+                            ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+                            if(drops[i]*fontSize>c.height&&Math.random()>0.975) drops[i]=0;
+                            drops[i]++;
+                        }
+                    }
+                    setInterval(draw,33);
+                <\/script>`;
+            } else if (bgAnim === 'network') {
+                bgCode = `<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"><\/script>
+                <div id="particles-js"></div>
+                <script>
+                    particlesJS("particles-js", {
+                        particles: {
+                            number: { value: 80 },
+                            color: { value: "${color}" },
+                            shape: { type: "circle" },
+                            opacity: { value: 0.5 },
+                            size: { value: 3 },
+                            line_linked: { enable: true, distance: 150, color: "${color}", opacity: 0.4, width: 1 },
+                            move: { enable: true, speed: 6 }
+                        }
+                    });
+                <\/script>`;
+            } else if (bgAnim === 'gradient-wave') {
+                bgCode = `<div id="gradient-wave" style="position:fixed;inset:0;z-index:0;background:linear-gradient(135deg,${color}20,${color}05,${color}20);background-size:400% 400%;animation:wave 8s ease-in-out infinite;pointer-events:none;"></div>
+                <style>
+                    @keyframes wave { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+                </style>`;
+            } else if (bgAnim === 'floating-shapes') {
+                bgCode = `<div id="shapes" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;"></div>
+                <script>
+                    (function(){
+                        const container = document.getElementById('shapes');
+                        for(let i=0;i<20;i++){
+                            const el = document.createElement('div');
+                            const size = 10+Math.random()*40;
+                            el.style.cssText = \`
+                                position:absolute; width:\${size}px; height:\${size}px;
+                                background:${color}30; border-radius:50%;
+                                left:\${Math.random()*100}%; top:\${Math.random()*100}%;
+                                animation: floatShape \${5+Math.random()*10}s linear infinite;
+                                animation-delay: \${Math.random()*5}s;
+                            \`;
+                            container.appendChild(el);
+                        }
+                    })();
+                    const style = document.createElement('style');
+                    style.textContent = \`@keyframes floatShape { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(\${Math.random()*100-50}px, \${Math.random()*100-50}px) scale(1.2); } 100% { transform: translate(0,0) scale(1); } }\`;
+                    document.head.appendChild(style);
+                <\/script>`;
+            } else if (bgAnim === 'geometric-grid') {
+                bgCode = `<style>
+                    #grid-bg { position:fixed;inset:0;z-index:0;pointer-events:none;background-image: 
+                        linear-gradient(${color}10 1px, transparent 1px),
+                        linear-gradient(90deg, ${color}10 1px, transparent 1px);
+                        background-size: 50px 50px;
+                        animation: gridMove 20s linear infinite;
+                    }
+                    @keyframes gridMove { 0% { background-position: 0 0; } 100% { background-position: 50px 50px; } }
+                </style><div id="grid-bg"></div>`;
+            } else if (bgAnim === 'animated-dots') {
+                bgCode = `<style>
+                    #dots { position:fixed;inset:0;z-index:0;pointer-events:none;background-image: radial-gradient(${color}30 1.5px, transparent 1.5px);
+                        background-size: 30px 30px;
+                        animation: dotsMove 15s linear infinite;
+                    }
+                    @keyframes dotsMove { 0% { background-position: 0 0; } 100% { background-position: 30px 30px; } }
+                </style><div id="dots"></div>`;
+            } else if (bgAnim === 'starfield') {
+                bgCode = `<canvas id="stars"></canvas><script>
+                    (function(){
+                        const c=document.getElementById('stars'), ctx=c.getContext('2d');
+                        c.width=window.innerWidth; c.height=window.innerHeight;
+                        const stars=Array.from({length:200},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2,dx:(Math.random()-0.5)*0.5,dy:(Math.random()-0.5)*0.5}));
+                        function draw(){
+                            ctx.clearRect(0,0,c.width,c.height);
+                            stars.forEach(s=>{ ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle='white'; ctx.fill(); s.x+=s.dx; s.y+=s.dy; if(s.x<0||s.x>c.width) s.dx*=-1; if(s.y<0||s.y>c.height) s.dy*=-1; });
+                            requestAnimationFrame(draw);
+                        }
+                        draw();
+                    })();
+                <\/script>`;
+            } else if (bgAnim === 'fireflies') {
+                bgCode = `<canvas id="fireflies"></canvas><script>
+                    (function(){
+                        const c=document.getElementById('fireflies'), ctx=c.getContext('2d');
+                        c.width=window.innerWidth; c.height=window.innerHeight;
+                        const flies=Array.from({length:30},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:3+Math.random()*4,dx:(Math.random()-0.5)*2,dy:(Math.random()-0.5)*2}));
+                        function draw(){
+                            ctx.clearRect(0,0,c.width,c.height);
+                            flies.forEach(f=>{
+                                ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+                                const grad=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*2);
+                                grad.addColorStop(0, '${color}80'); grad.addColorStop(1, 'transparent');
+                                ctx.fillStyle=grad; ctx.fill();
+                                f.x+=f.dx; f.y+=f.dy;
+                                if(f.x<0||f.x>c.width) f.dx*=-1;
+                                if(f.y<0||f.y>c.height) f.dy*=-1;
+                            });
+                            requestAnimationFrame(draw);
+                        }
+                        draw();
+                    })();
+                <\/script>`;
+            }
+
+            const hoverStyles = {
+                'scale': '.tool-box:hover { transform: translateY(-6px) scale(1.03); }',
+                'glow': `.tool-box:hover { box-shadow: 0 0 30px ${color}60; }`,
+                'lift': '.tool-box:hover { transform: translateY(-10px); }',
+                'border-glow': `.tool-box:hover { border-color: ${color}; box-shadow: 0 0 20px ${color}30; }`,
+                'icon-spin': '.tool-box:hover .tool-icon { transform: rotate(360deg); }',
+                'shadow-burst': `.tool-box:hover { box-shadow: 0 8px 40px ${color}40; }`,
+                'neon-pulse': `.tool-box:hover { animation: neonPulse 0.6s infinite alternate; } @keyframes neonPulse { 0% { box-shadow: 0 0 10px ${color}40; } 100% { box-shadow: 0 0 30px ${color}80; } }`,
+                'none': ''
+            };
+            const hoverCSS = hoverStyles[hover] || '';
+
+            const entranceCSS = {
+                'fade': '.tool-box { animation: fadeIn 0.6s ease both; } @keyframes fadeIn { 0% { opacity:0; } 100% { opacity:1; } }',
+                'slide-up': '.tool-box { animation: slideUp 0.6s ease both; } @keyframes slideUp { 0% { opacity:0; transform:translateY(30px); } 100% { opacity:1; transform:translateY(0); } }',
+                'slide-down': '.tool-box { animation: slideDown 0.6s ease both; } @keyframes slideDown { 0% { opacity:0; transform:translateY(-30px); } 100% { opacity:1; transform:translateY(0); } }',
+                'flip': '.tool-box { animation: flipIn 0.8s ease both; } @keyframes flipIn { 0% { opacity:0; transform: perspective(400px) rotateY(90deg); } 100% { opacity:1; transform: perspective(400px) rotateY(0); } }',
+                'zoom': '.tool-box { animation: zoomIn 0.6s ease both; } @keyframes zoomIn { 0% { opacity:0; transform:scale(0.8); } 100% { opacity:1; transform:scale(1); } }',
+                'none': ''
+            };
+            const entranceCSSRule = entranceCSS[entrance] || '';
+
+            return `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Inter&family=Poppins&family=Montserrat&family=Orbitron&family=Rajdhani&family=Space+Grotesk&family=Playfair+Display&family=Oswald&family=Roboto+Mono&family=Anta&family=Russo+One&family=Nova+Square&family=Keania+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: ${font}, sans-serif;
+            background: #0b0e14;
+            color: #f0f4ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        #particles-js, #c, #gradient-wave, #grid-bg, #dots, #stars, #fireflies, #shapes { position:fixed; inset:0; z-index:0; pointer-events:none; }
+        .main {
+            position: relative; z-index:10;
+            max-width: 800px; margin: 0 auto;
+            padding: 24px 16px 40px;
+            text-align: center;
+        }
+        .neon-title {
+            font-family: 'Audiowide', cursive;
+            font-size: clamp(1.8rem, 6vw, 2.8rem);
+            color: ${color};
+            margin-top: 10px;
+            ${template === 'gradient' || template === 'holographic' ? `background: linear-gradient(135deg, ${color}, #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: none;` : ''}
+            ${template === 'holographic' ? `background-size: 300% 300%; animation: shimmer 4s ease-in-out infinite;` : ''}
+            ${template === 'cyber' ? `text-shadow: 0 0 10px ${color}80, 0 0 30px ${color}40;` : ''}
+        }
+        ${template === 'holographic' ? `@keyframes shimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }` : ''}
+        .sub { opacity:0.6; font-size:0.85rem; letter-spacing:2px; margin-bottom:20px; }
+        .search-box {
+            width: 90%; max-width: 360px;
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            backdrop-filter: blur(8px);
+            margin: 16px auto;
+            transition: 0.3s;
+        }
+        .search-box:focus { border-color: ${color}; box-shadow: 0 0 20px ${color}30; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(${columns}, 1fr);
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .tool-box {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(${glassBlur});
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: ${cardRadius};
+            padding: 20px 12px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-height: 100px;
+            justify-content: center;
+            box-shadow: 0 ${cardShadow} rgba(0,0,0,0.2);
+        }
+        .tool-box:hover { 
+            ${hoverCSS}
+        }
+        .tool-icon {
+            font-size: 2.2rem;
+            color: ${color};
+            transition: 0.3s;
+        }
+        .tool-name { font-weight:600; font-size:0.85rem; }
+        .dev-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 32px;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin: 28px 0 12px;
+            transition: all 0.3s ease;
+            background: ${template === 'glass' ? 'rgba(255,255,255,0.08)' : `linear-gradient(135deg, ${color}, ${color}dd)`};
+            color: ${template === 'glass' ? '#fff' : '#000'};
+            border: ${template === 'glass' ? '1px solid rgba(255,255,255,0.1)' : 'none'};
+            box-shadow: ${template === 'glass' ? 'none' : `0 4px 24px ${color}40`};
+        }
+        .dev-btn:hover { transform: translateY(-3px) scale(1.02); ${template === 'glass' ? 'background: rgba(255,255,255,0.12);' : `box-shadow: 0 8px 40px ${color}60;`} }
+        .footer-text { opacity:0.3; font-size:0.7rem; letter-spacing:1px; margin-top:30px; }
+        #lock {
+            position: fixed; inset:0; z-index:9999;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            display: ${pass ? 'flex' : 'none'};
+            align-items: center; justify-content: center;
+        }
+        .lock-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid ${color}40;
+            border-radius: 24px;
+            padding: 32px 28px;
+            width: 320px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .lock-card h2 { color: ${color}; font-family: 'Audiowide', cursive; margin-bottom:16px; }
+        .lock-card input {
+            width:100%; padding:12px; background:rgba(0,0,0,0.5); border:1px solid ${color}50; border-radius:12px; color:#fff; text-align:center; margin:16px 0; font-size:1rem;
+        }
+        .lock-card input:focus { border-color:${color}; outline:none; }
+        .lock-card button {
+            width:100%; padding:12px; background:${color}; border:none; border-radius:12px; font-weight:700; font-size:1rem; color:#000; cursor:pointer; transition:0.3s;
+        }
+        .lock-card button:hover { transform:scale(1.02); }
+        .lock-card a { color:${color}; display:block; margin-top:14px; font-size:0.8rem; text-decoration:none; opacity:0.7; }
+        ${entranceCSSRule}
+        ${customCSS}
+        ${templateStyles}
+        @media (max-width: 640px) {
+            .grid { grid-template-columns: 1fr; }
+            .neon-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    ${bgCode}
+    ${pass ? `
+    <div id="lock">
+        <div class="lock-card">
+            <h2>🔒 LOCKED</h2>
+            <input type="password" id="pw" placeholder="Enter Access Key">
+            <button onclick="unlock()">UNLOCK</button>
+            <a href="${buy}">Get Access Key</a>
+        </div>
+    </div>
+    ` : ''}
+    <div class="main">
+        <h1 class="neon-title">${title}</h1>
+        <p class="sub">${sub}</p>
+        <input type="text" class="search-box" id="search" placeholder="Search service..." onkeyup="filterTools()">
+        <div class="grid" id="grid">${toolBoxes}</div>
+        <a href="${devWa}" class="dev-btn"><i class="fab fa-whatsapp"></i> ${devBtnText}</a>
+        <p class="footer-text">${footer}</p>
+    </div>
+    <script>
+        function unlock() {
+            const pw = document.getElementById('pw').value;
+            if (pw === '${pass}') {
+                document.getElementById('lock').style.display = 'none';
+            } else {
+                alert('Access Denied');
+            }
+        }
+        function filterTools() {
+            const q = document.getElementById('search').value.toLowerCase();
+            document.querySelectorAll('.tool-box').forEach(el => {
+                const name = el.querySelector('.tool-name').innerText.toLowerCase();
+                el.style.display = name.includes(q) ? 'flex' : 'none';
+            });
+        }
+    <\/script>
+</body>
+</html>`;
+        }
+
+        // ============================================================
+        // TEMPLATE STYLES
+        // ============================================================
+        function getTemplateStyles(template, color) {
+            const styles = {
+                cyber: `
+                    .tool-box { border-color: ${color}50; }
+                    .tool-box:hover { border-color: ${color}; box-shadow: 0 8px 30px ${color}30; }
+                    .dev-btn { box-shadow: 0 4px 24px ${color}60; }
+                    .lock-card { border-color: ${color}60; }
+                `,
+                glass: `
+                    .tool-box { background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); border-color: rgba(255,255,255,0.08); }
+                    .tool-box:hover { border-color: ${color}60; }
+                `,
+                minimal: `
+                    .tool-box { background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.04); }
+                    .tool-box:hover { border-color: ${color}40; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+                `,
+                gradient: `
+                    .tool-box { border-color: rgba(255,255,255,0.04); }
+                    .tool-box:hover { border-color: ${color}60; box-shadow: 0 8px 30px ${color}20; }
+                    .dev-btn { box-shadow: 0 4px 24px ${color}40; }
+                `,
+                holographic: `
+                    .tool-box { border-color: rgba(255,255,255,0.06); }
+                    .tool-box:hover { border-color: ${color}60; box-shadow: 0 8px 30px ${color}20; }
+                    .tool-icon { filter: drop-shadow(0 0 8px ${color}40); }
+                    .dev-btn { background-size: 300% 300%; animation: shimmer 4s ease-in-out infinite; }
+                `,
+                retro: `
+                    .tool-box { border-color: #fdcb6e30; background: rgba(255,215,0,0.05); }
+                    .tool-box:hover { border-color: #fdcb6e; box-shadow: 0 0 30px #fdcb6e20; }
+                    .dev-btn { background: #fdcb6e; color:#000; }
+                `,
+                elegant: `
+                    .tool-box { border-color: rgba(255,255,255,0.02); background: rgba(255,255,255,0.01); }
+                    .tool-box:hover { border-color: ${color}30; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+                    .dev-btn { background: ${color}; color:#fff; }
+                `,
+                light: `
+                    body { background: #f5f5f5; color: #222; }
+                    .tool-box { background: rgba(255,255,255,0.8); backdrop-filter: blur(4px); border-color: rgba(0,0,0,0.06); color:#222; }
+                    .tool-box:hover { border-color: ${color}; box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+                    .neon-title { color: ${color}; }
+                    .dev-btn { background: ${color}; color:#fff; }
+                    .search-box { background: rgba(255,255,255,0.8); color:#222; border-color: rgba(0,0,0,0.06); }
+                    .lock-card { background: rgba(255,255,255,0.9); color:#222; }
+                `,
+                neonpulse: `
+                    .tool-box { border-color: ${color}40; animation: pulseBorder 2s infinite; }
+                    @keyframes pulseBorder { 0% { border-color: ${color}40; } 50% { border-color: ${color}90; } 100% { border-color: ${color}40; } }
+                    .tool-box:hover { animation: none; border-color: ${color}; box-shadow: 0 0 30px ${color}60; }
+                    .dev-btn { animation: pulseGlow 2s infinite; }
+                `,
+                material: `
+                    .tool-box { border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); background: rgba(255,255,255,0.06); }
+                    .tool-box:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.15); transform: translateY(-4px); }
+                    .dev-btn { background: ${color}; color:#fff; border-radius: 30px; }
+                `
+            };
+            return styles[template] || '';
+        }
+
+        // ============================================================
+        // LIVE PREVIEW
+        // ============================================================
+        function updatePreview() {
+            clearTimeout(previewTimeout);
+            previewTimeout = setTimeout(() => {
+                try {
+                    const inputs = getUserInputs();
+                    const html = generateToolkitHTML(inputs);
+                    document.getElementById('previewIframe').srcdoc = html;
+                } catch (e) {
+                    // silent
+                }
+            }, 300);
+        }
+
+        // ============================================================
+        // GENERATE & OUTPUT
+        // ============================================================
+        function generateToolkit() {
+            const btn = document.getElementById('generateBtn');
+            const output = document.getElementById('output-section');
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            try {
+                const inputs = getUserInputs();
+                finalCode = generateToolkitHTML(inputs);
+                output.style.display = 'block';
+                showToast('Build successful!');
+            } catch (err) {
+                showToast('Error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        }
+
+        function copyCode() {
+            if (!finalCode) return showToast('Generate first!');
+            navigator.clipboard.writeText(finalCode).then(() => {
+                showToast('Copied to clipboard!');
+            }).catch(() => {
+                const el = document.createElement('textarea');
+                el.value = finalCode;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+                showToast('Copied!');
+            });
+        }
+
+        function runCode() {
+            if (!finalCode) return showToast('Generate first!');
+            const win = window.open('', '_blank');
+            win.document.write(finalCode);
+            win.document.close();
+        }
+
+        function downloadCode() {
+            if (!finalCode) return showToast('Generate first!');
+            const blob = new Blob([finalCode], { type: 'text/html' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'shadow-byte-toolkit.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+            showToast('Downloaded!');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerHTML = msg;
+            t.classList.add('show');
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => t.classList.remove('show'), 4000);
+        }
+    </script>
+</body>
+</html>
